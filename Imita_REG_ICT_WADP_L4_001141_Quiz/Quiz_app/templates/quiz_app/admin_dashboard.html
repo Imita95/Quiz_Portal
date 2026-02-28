@@ -1,0 +1,31 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Admin Dashboard</h2>
+    <p class="meta">Create and maintain all quiz data from this frontend panel.</p>
+</div>
+
+<div class="grid three">
+    <div class="stat">Quizzes<b>{{ quiz_count }}</b></div>
+    <div class="stat">Questions<b>{{ question_count }}</b></div>
+    <div class="stat">Options<b>{{ option_count }}</b></div>
+    <div class="stat">Participants<b>{{ participant_count }}</b></div>
+    <div class="stat">Quiz Submissions<b>{{ submission_count }}</b></div>
+    <div class="stat">Quiz Responses<b>{{ response_count }}</b></div>
+</div>
+
+<div class="card" style="margin-top: 14px;">
+    <h3>Management</h3>
+    <p class="meta">Use Add and Change options from each section below.</p>
+    <div class="inline-actions">
+        <a class="btn" href="{% url 'admin_quiz_add' %}">Create Full Quiz</a>
+        <a class="btn" href="{% url 'admin_quiz_list' %}">Manage Created Quizzes</a>
+        <a class="btn" href="{% url 'admin_participant_list' %}">Participants</a>
+        <a class="btn" href="{% url 'admin_submission_list' %}">Quiz Submissions</a>
+        <a class="btn" href="{% url 'admin_response_list' %}">Quiz Responses</a>
+    </div>
+</div>
+{% endblock %}

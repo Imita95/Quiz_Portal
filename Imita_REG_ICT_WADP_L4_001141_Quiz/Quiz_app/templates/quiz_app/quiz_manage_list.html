@@ -1,0 +1,50 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Manage Created Quizzes{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Manage Created Quizzes</h2>
+    <p class="meta">Admin can edit, change full quiz content, or remove created quizzes.</p>
+
+    <div class="inline-actions">
+        <a class="btn" href="{% url 'admin_quiz_add' %}">Create New Quiz</a>
+        <a class="btn secondary" href="{% url 'admin_dashboard' %}">Back to Dashboard</a>
+    </div>
+
+    {% if quizzes %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Total Questions</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quiz in quizzes %}
+                        <tr>
+                            <td>{{ quiz.id }}</td>
+                            <td>{{ quiz.title }}</td>
+                            <td>{{ quiz.description|default:"-" }}</td>
+                            <td>{{ quiz.question_count }}</td>
+                            <td>
+                                <div class="inline-actions" style="margin: 0;">
+                                    <a class="btn secondary" href="{% url 'admin_quiz_full_edit' quiz.id %}">Change Full</a>
+                                    <a class="btn ghost" href="{% url 'admin_quiz_edit' quiz.id %}">Edit Basic</a>
+                                    <a class="btn" href="{% url 'admin_quiz_delete' quiz.id %}" style="background: #b91c1c;">Remove</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No quizzes created yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

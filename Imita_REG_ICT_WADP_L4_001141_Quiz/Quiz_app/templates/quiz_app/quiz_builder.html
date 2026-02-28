@@ -1,0 +1,193 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}{% if mode == 'edit' %}Edit Full Quiz{% else %}Create Full Quiz{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>
+        {% if mode == "edit" %}
+            Edit Quiz With Questions and Options
+        {% else %}
+            Create Quiz With Questions and Options
+        {% endif %}
+    </h2>
+    <p class="meta">
+        {% if mode == "edit" %}
+            Update quiz title, questions, and options together from one page.
+        {% else %}
+            Add quiz title, then add as many questions and options as needed in one submission.
+        {% endif %}
+    </p>
+
+    <form method="post" id="quiz-builder-form">
+        {% csrf_token %}
+
+        <p>
+            <label for="id_title">Quiz Title</label>
+            {{ form.title }}
+        </p>
+
+        <p>
+            <label for="id_description">Description</label>
+            {{ form.description }}
+        </p>
+
+        {{ form.questions_payload }}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% if form.questions_payload.errors %}
+            <div class="errorlist">{{ form.questions_payload.errors }}</div>
+        {% endif %}
+
+        <div id="questions-container"></div>
+
+        <div class="inline-actions">
+            <button class="btn ghost" type="button" id="add-question-btn">+ Add Question</button>
+        </div>
+
+        <div class="inline-actions">
+            <button class="btn" type="submit">
+                {% if mode == "edit" %}Update Full Quiz{% else %}Save Full Quiz{% endif %}
+            </button>
+            <a class="btn secondary" href="{% url 'admin_quiz_list' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<template id="question-template">
+    <div class="card question-block" style="border-style: dashed;">
+        <div class="inline-actions" style="justify-content: space-between;">
+            <h3 class="q-title">Question</h3>
+            <button class="btn ghost remove-question" type="button">Remove Question</button>
+        </div>
+
+        <p>
+            <label>Question Text</label>
+            <textarea class="question-text" rows="2" placeholder="Enter question"></textarea>
+        </p>
+
+        <div class="options-container"></div>
+
+        <button class="btn ghost add-option" type="button">+ Add Option</button>
+    </div>
+</template>
+
+<template id="option-template">
+    <div class="card option-row" style="margin-top: 8px; padding: 10px;">
+        <div class="inline-actions" style="justify-content: space-between; align-items: center; margin: 0;">
+            <label style="margin: 0; display: inline-flex; align-items: center; gap: 8px;">
+                <input class="option-correct" type="checkbox" style="width: auto; margin: 0;"> Correct
+            </label>
+            <button class="btn ghost remove-option" type="button">Remove Option</button>
+        </div>
+        <input class="option-text" type="text" placeholder="Option text">
+    </div>
+</template>
+
+<script>
+    const questionsContainer = document.getElementById("questions-container");
+    const questionTemplate = document.getElementById("question-template");
+    const optionTemplate = document.getElementById("option-template");
+    const addQuestionBtn = document.getElementById("add-question-btn");
+    const form = document.getElementById("quiz-builder-form");
+    const payloadInput = document.getElementById("id_questions_payload");
+
+    function updateQuestionTitles() {
+        const blocks = questionsContainer.querySelectorAll(".question-block");
+        blocks.forEach((block, index) => {
+            block.querySelector(".q-title").textContent = `Question ${index + 1}`;
+        });
+    }
+
+    function addOption(optionContainer, optionData = null) {
+        const optionNode = optionTemplate.content.firstElementChild.cloneNode(true);
+        if (optionData) {
+            optionNode.querySelector(".option-text").value = optionData.text || "";
+            optionNode.querySelector(".option-correct").checked = Boolean(optionData.is_correct);
+        }
+        optionNode.querySelector(".remove-option").addEventListener("click", () => {
+            optionNode.remove();
+        });
+        optionContainer.appendChild(optionNode);
+    }
+
+    function addQuestion(questionData = null) {
+        const questionNode = questionTemplate.content.firstElementChild.cloneNode(true);
+        const optionsContainer = questionNode.querySelector(".options-container");
+        const questionTextArea = questionNode.querySelector(".question-text");
+
+        if (questionData) {
+            questionTextArea.value = questionData.question || "";
+        }
+
+        questionNode.querySelector(".add-option").addEventListener("click", () => {
+            addOption(optionsContainer);
+        });
+
+        questionNode.querySelector(".remove-question").addEventListener("click", () => {
+            questionNode.remove();
+            updateQuestionTitles();
+        });
+
+        if (questionData && Array.isArray(questionData.options) && questionData.options.length) {
+            questionData.options.forEach((optionData) => addOption(optionsContainer, optionData));
+        } else {
+            addOption(optionsContainer);
+            addOption(optionsContainer);
+        }
+
+        questionsContainer.appendChild(questionNode);
+        updateQuestionTitles();
+    }
+
+    addQuestionBtn.addEventListener("click", addQuestion);
+
+    form.addEventListener("submit", (event) => {
+        const blocks = questionsContainer.querySelectorAll(".question-block");
+        const payload = [];
+
+        blocks.forEach((block) => {
+            const questionText = block.querySelector(".question-text").value.trim();
+            const options = [];
+
+            block.querySelectorAll(".option-row").forEach((optionRow) => {
+                const text = optionRow.querySelector(".option-text").value.trim();
+                const isCorrect = optionRow.querySelector(".option-correct").checked;
+                if (text) {
+                    options.push({ text: text, is_correct: isCorrect });
+                }
+            });
+
+            if (questionText || options.length) {
+                payload.push({ question: questionText, options: options });
+            }
+        });
+
+        if (!payload.length) {
+            event.preventDefault();
+            alert("Add at least one question before saving.");
+            return;
+        }
+
+        payloadInput.value = JSON.stringify(payload);
+    });
+
+    const initialPayload = payloadInput.value ? payloadInput.value.trim() : "";
+    if (initialPayload) {
+        try {
+            const parsed = JSON.parse(initialPayload);
+            if (Array.isArray(parsed) && parsed.length) {
+                parsed.forEach((questionData) => addQuestion(questionData));
+            } else {
+                addQuestion();
+            }
+        } catch (error) {
+            addQuestion();
+        }
+    } else {
+        addQuestion();
+    }
+</script>
+{% endblock %}

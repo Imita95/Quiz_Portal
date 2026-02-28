@@ -1,0 +1,44 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Result: {{ submission.quiz.title }}</h2>
+    <div class="grid three" style="margin-top: 8px;">
+        <div class="stat">Score<b>{{ submission.score }}/{{ submission.total_questions }}</b></div>
+        <div class="stat">Percentage<b>{{ percentage }}%</b></div>
+        <div class="stat">Position<b>{{ position }} / {{ total_participants }}</b></div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Top 10 Leaderboard</h3>
+    {% if top_submissions %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Participant</th>
+                        <th>Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top_submissions %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ item.participant.name }}</td>
+                            <td>{{ item.score }}/{{ item.total_questions }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No submissions yet.</p>
+    {% endif %}
+
+    <a class="btn" href="{% url 'dashboard' %}">Back to Dashboard</a>
+</div>
+{% endblock %}

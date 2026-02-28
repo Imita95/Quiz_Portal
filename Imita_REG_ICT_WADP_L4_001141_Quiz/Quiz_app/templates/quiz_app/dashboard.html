@@ -1,0 +1,60 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Participant Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Participant Dashboard</h2>
+    <p class="meta">Attempt quizzes, view your scores, and track your position.</p>
+
+    {% if participant %}
+        <div class="grid three" style="margin-top: 10px;">
+            <div class="stat">
+                Full Name
+                <b>{{ participant.name }}</b>
+            </div>
+            <div class="stat">
+                Class
+                <b>{{ participant.class_name }}</b>
+            </div>
+            <div class="stat">
+                Institution
+                <b>{{ participant.institution }}</b>
+            </div>
+        </div>
+    {% else %}
+        <p class="meta">Participant profile not completed yet.</p>
+        <a class="btn" href="{% url 'participant_profile' %}">Complete Profile</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Available Quizzes</h3>
+    <p class="meta">Questions and options will be shown in random order during each attempt.</p>
+</div>
+
+{% if quiz_cards %}
+    {% for item in quiz_cards %}
+        <div class="card">
+            <h4>{{ item.quiz.title }}</h4>
+            <p class="meta">{{ item.quiz.description|default:"No description" }}</p>
+            <span class="badge">Total Questions: {{ item.total_questions }}</span>
+
+            {% if item.submission %}
+                <p style="margin-top: 10px;"><strong>Your Score:</strong> {{ item.submission.score }}/{{ item.submission.total_questions }}</p>
+                <a class="btn secondary" href="{% url 'quiz_result' item.submission.id %}">View Result</a>
+            {% else %}
+                {% if participant %}
+                    <a class="btn" href="{% url 'take_quiz' item.quiz.id %}">Start Quiz</a>
+                {% else %}
+                    <a class="btn ghost" href="{% url 'participant_profile' %}">Complete Profile First</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p>No quizzes are available right now.</p>
+    </div>
+{% endif %}
+{% endblock %}

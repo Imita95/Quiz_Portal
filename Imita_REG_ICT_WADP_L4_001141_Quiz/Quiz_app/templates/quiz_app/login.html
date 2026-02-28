@@ -1,0 +1,16 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 560px; margin: 0 auto;">
+    <h2>Sign In</h2>
+    <p class="meta">Use username or email and password to continue.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Login</button>
+        <a class="btn ghost" href="{% url 'register' %}">Create Account</a>
+    </form>
+</div>
+{% endblock %}

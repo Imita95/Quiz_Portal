@@ -1,0 +1,15 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Participant Profile{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+    <h2>Participant Information</h2>
+    <p class="meta">Complete this profile once before attempting a quiz.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Save Information</button>
+    </form>
+</div>
+{% endblock %}

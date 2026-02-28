@@ -1,0 +1,21 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}Remove Quiz{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 720px;">
+    <h2>Remove Quiz</h2>
+    <p class="meta">Are you sure you want to remove this quiz? This action will remove related questions, options, and submissions.</p>
+
+    <div class="card" style="margin-top: 10px;">
+        <p><strong>Quiz:</strong> {{ quiz.title }}</p>
+        <p><strong>Description:</strong> {{ quiz.description|default:"-" }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn" type="submit" style="background: #b91c1c;">Yes, Remove Quiz</button>
+        <a class="btn ghost" href="{% url 'admin_quiz_list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

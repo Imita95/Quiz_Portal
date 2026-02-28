@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Quiz Portal{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #eff6ff;
+            --bg-2: #f8fafc;
+            --ink: #0f172a;
+            --muted: #475569;
+            --line: #dbeafe;
+            --brand: #0f4c81;
+            --brand-2: #0369a1;
+            --accent: #0e7490;
+            --danger: #b91c1c;
+            --ok: #15803d;
+            --warn: #b45309;
+            --panel: rgba(255, 255, 255, 0.88);
+            --radius: 16px;
+            --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Manrope", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 10% 12%, #bfdbfe 0%, transparent 45%),
+                radial-gradient(circle at 92% 8%, #bae6fd 0%, transparent 34%),
+                linear-gradient(135deg, var(--bg-1), var(--bg-2));
+        }
+
+        .shell {
+            width: min(1120px, 92vw);
+            margin: 20px auto 28px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: #fff;
+            padding: 14px 16px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: "Sora", sans-serif;
+            font-size: 1.05rem;
+            letter-spacing: 0.02em;
+        }
+
+        .brand span {
+            font-size: 0.78rem;
+            opacity: 0.85;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.86rem;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.22s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-1px);
+        }
+
+        .main {
+            margin-top: 16px;
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            animation: fade-in 0.45s ease;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3, h4 {
+            margin: 0 0 12px;
+            font-family: "Sora", sans-serif;
+        }
+
+        p { margin: 0 0 10px; }
+
+        .meta {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .messages {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .msg {
+            border-radius: 12px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            font-size: 0.92rem;
+        }
+
+        .msg.success { background: #dcfce7; border-color: #86efac; color: #14532d; }
+        .msg.info { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+        .msg.warning { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
+        .msg.error { background: #fee2e2; border-color: #fca5a5; color: #7f1d1d; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(3, 105, 161, 0.18);
+        }
+
+        .btn.secondary {
+            background: #334155;
+        }
+
+        .btn.ghost {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 6px;
+            margin-bottom: 10px;
+            font: inherit;
+            background: #fff;
+            color: #0f172a;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+        }
+
+        form p {
+            margin-bottom: 6px;
+        }
+
+        label {
+            font-weight: 700;
+            color: #0f172a;
+            display: block;
+        }
+
+        .errorlist {
+            margin: 4px 0 8px;
+            padding-left: 18px;
+            color: var(--danger);
+            font-size: 0.9rem;
+        }
+
+        .stat {
+            background: linear-gradient(160deg, #f0f9ff, #ecfeff);
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 1.15rem;
+            margin-top: 4px;
+            color: #0c4a6e;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 640px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 0.93rem;
+        }
+
+        th {
+            background: #eff6ff;
+            font-family: "Sora", sans-serif;
+            font-size: 0.83rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1e3a8a;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .inline-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .quiz-options ul {
+            margin: 10px 0 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .quiz-options li {
+            background: #f8fafc;
+            border: 1px solid #dbeafe;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            padding: 8px 10px;
+        }
+
+        .quiz-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 0.78rem;
+            border: 1px solid #bae6fd;
+            border-radius: 999px;
+            padding: 4px 8px;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 900px) {
+            .grid.two, .grid.three { grid-template-columns: 1fr; }
+            .main { padding: 16px; }
+            .topbar { flex-direction: column; align-items: flex-start; }
+            .nav-links { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <h1>Quiz Portal</h1>
+                <span>Online Quiz & Ranking System</span>
+            </div>
+            <nav class="nav-links">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'dashboard' %}">Dashboard</a>
+                        <a href="{% url 'participant_profile' %}">Participant Info</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        <main class="main">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="msg {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

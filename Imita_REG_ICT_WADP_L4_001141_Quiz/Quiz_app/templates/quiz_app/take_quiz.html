@@ -1,0 +1,24 @@
+{% extends 'quiz_app/base.html' %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ quiz.title }}</h2>
+    <p class="meta">{{ quiz.description|default:"No description" }}</p>
+    <span class="badge">Questions are randomized for each attempt</span>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="card quiz-options">
+            <h4>{{ forloop.counter }}. {{ field.label }}</h4>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="btn" type="submit">Submit Quiz</button>
+    <a class="btn ghost" href="{% url 'dashboard' %}">Cancel</a>
+</form>
+{% endblock %}
